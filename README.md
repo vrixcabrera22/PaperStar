@@ -56,8 +56,8 @@ The full plan is in [`../ANDROID_PLAN.md`](../ANDROID_PLAN.md). The clickable we
 - **Download or share a note as a PDF:** in a note, tap ⋯ → **Download as PDF** (saved to Downloads › Paper Star) or **Share as PDF** (Messenger, Drive, Print…).
   - The PDF has the title, jar, date and tags, the typed text in its font with bold, italic, underline, colours and highlights, the checklist, and a list of attached files.
   - Each handwritten page follows on its own page, drawn as sharp lines rather than a screenshot. Each picture follows on its own page too.
-- **Secret jar (version 0.10):** a frosted jar with a lock, always last on Home. It never shows its stars or note count.
-  - **First time:** tap it and make a 4-digit PIN (typed twice). If the phone has a fingerprint set up (Android 11+), it offers fingerprint unlock too.
+- **Secret jar (version 0.10):** a hidden jar. It isn't shown with the other jars on Home; **long-press the star logo** next to "paper star" to open it (no ripple, so nothing gives it away).
+  - **First time:** long-press the logo and make a 4-digit PIN (typed twice). If the phone has a fingerprint set up (Android 11+), it offers fingerprint unlock too.
   - **Inside** it works like any jar: typed text, pen pages, pictures, scans and files. Note cards show only titles, and a note's typed text is blurred until you tap **Show**.
   - **Locks** when you leave the jar, when you leave the app, after 1 minute without a tap or an edit, or with **Lock now**. It stays open while the camera, picture picker, scanner or file picker is up, so what you pick can still be saved into it.
   - **Encrypted:** notes, pages, pictures and files are encrypted with AES-256-GCM. The key is locked with the PIN and with a key in the Android Keystore, so the PIN only works on this phone. Fingerprint unlock uses a second Keystore key that only a fingerprint can open, and it turns itself off if fingerprints on the phone change.

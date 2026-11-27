@@ -116,6 +116,7 @@ private fun SetUpFlow() {
                 "Keep private notes, pictures and files here. Everything inside is encrypted on this phone, and it opens only with your PIN or fingerprint.",
                 color = c.muted, textAlign = TextAlign.Center,
             )
+            Bullet("It's hidden: it isn't shown with your other jars. To open it, long-press the star next to “paper star” on the home screen.")
             Bullet("It locks when you leave it, when you leave the app, and after 1 minute without use.")
             Bullet("It's never searched, backed up, or shown in notifications.")
             Bullet("If you forget the PIN and fingerprint unlock is off, the only way back in is to erase the jar.")
