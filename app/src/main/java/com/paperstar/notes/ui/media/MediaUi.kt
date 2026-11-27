@@ -90,6 +90,11 @@ private val cache = object : LruCache<String, ImageBitmap>(48 * 1024 * 1024) {
     override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
 }
 
+/** Drops Secret jar pictures from memory when the jar locks. */
+fun forgetSecretPictures() {
+    cache.snapshot().keys.filter { "secret-open" in it }.forEach { cache.remove(it) }
+}
+
 private fun decodeScaled(file: File, maxPx: Int): ImageBitmap? {
     val b = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(file.path, b)

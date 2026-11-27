@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -83,6 +84,8 @@ fun HomeScreen(
     var lucky by remember { mutableStateOf<Pair<Note, Folder>?>(null) }
     val shakes = remember { mutableStateMapOf<String, Int>() }
     val jars = data.folders.filterNot { it.secret }
+    val secretJar = data.folders.firstOrNull { it.secret }
+    val secretState by com.paperstar.notes.secret.SecretJar.state.collectAsState()
 
     fun pullLuckyStar(from: List<Folder>) {
         val ids = from.map { it.id }.toSet()
@@ -178,6 +181,21 @@ fun HomeScreen(
                 ) {
                     EmptyJarOutline(Modifier.widthIn(max = 150.dp).fillMaxWidth())
                     Text("New jar", style = MaterialTheme.typography.titleMedium, color = c.muted, modifier = Modifier.padding(top = 6.dp))
+                }
+            }
+            // The Secret jar is always last, frosted, and never shows how many notes it holds.
+            if (secretJar != null) item(key = secretJar.id) {
+                Column(
+                    Modifier.clip(RoundedCornerShape(16.dp)).clickable { onOpenJar(secretJar.id) }.padding(4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    SecretJarArt(Modifier.widthIn(max = 150.dp).fillMaxWidth())
+                    Text(secretJar.name, style = MaterialTheme.typography.titleMedium, color = c.ink, textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 6.dp))
+                    Text(
+                        if (secretState == com.paperstar.notes.secret.SecretJar.State.NEW) "Tap to set a PIN" else "Locked",
+                        style = MaterialTheme.typography.bodySmall, color = c.muted,
+                    )
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {

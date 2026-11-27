@@ -56,9 +56,20 @@ The full plan is in [`../ANDROID_PLAN.md`](../ANDROID_PLAN.md). The clickable we
 - **Download or share a note as a PDF:** in a note, tap ⋯ → **Download as PDF** (saved to Downloads › Paper Star) or **Share as PDF** (Messenger, Drive, Print…).
   - The PDF has the title, jar, date and tags, the typed text in its font with bold, italic, underline, colours and highlights, the checklist, and a list of attached files.
   - Each handwritten page follows on its own page, drawn as sharp lines rather than a screenshot. Each picture follows on its own page too.
+- **Secret jar (version 0.10):** a frosted jar with a lock, always last on Home. It never shows its stars or note count.
+  - **First time:** tap it and make a 4-digit PIN (typed twice). If the phone has a fingerprint set up (Android 11+), it offers fingerprint unlock too.
+  - **Inside** it works like any jar: typed text, pen pages, pictures, scans and files. Note cards show only titles, and a note's typed text is blurred until you tap **Show**.
+  - **Locks** when you leave the jar, when you leave the app, after 1 minute without a tap or an edit, or with **Lock now**. It stays open while the camera, picture picker, scanner or file picker is up, so what you pick can still be saved into it.
+  - **Encrypted:** notes, pages, pictures and files are encrypted with AES-256-GCM. The key is locked with the PIN and with a key in the Android Keystore, so the PIN only works on this phone. Fingerprint unlock uses a second Keystore key that only a fingerprint can open, and it turns itself off if fingerprints on the phone change.
+  - **Screenshots and the recent-apps preview are blocked** while anything in the jar is on screen.
+  - **Never leaves the phone:** it's kept out of Drive backups and Android's own backup, and restoring a backup leaves it as it is. It's never searched or read for text, and it's left out of "Share to Paper Star" and reminder notifications.
+  - **Wrong PINs:** after 5 wrong tries she has to wait 30 seconds, and the wait doubles with each wrong try after that (up to an hour).
+  - **Forgot PIN:** fingerprint still works if it's on. Otherwise the only option is **Erase Secret jar**. There's no back door. Change PIN, fingerprint on/off and Erase are in the jar's ⋯ menu.
+  - Fine for Wi-Fi passwords, school logins and locker codes. For email, bank or GCash, a real password manager is still safer.
+  - Good to know: reminder times of secret notes are kept unencrypted so they can fire while the jar is locked, and a picture or file opened from the jar stays decrypted in the app's cache for up to 2 minutes after it locks (so another app can finish opening it).
 - Light and dark mode, plus a jar app icon.
 - Example jars on first launch.
-- Unit tests for search, tags and sorting (`SearchTest`), ink (`InkTest`), files (`FilesTest`) and formatting (`RichTest`).
+- Unit tests for search, tags and sorting (`SearchTest`), ink (`InkTest`), files (`FilesTest`) formatting (`RichTest`), and the Secret jar's encryption and locking rules (`SecretTest`).
 
 Data is saved as a single JSON file in the app's private storage, with atomic writes.
 
@@ -68,12 +79,12 @@ Data is saved as a single JSON file in the app's private storage, with atomic wr
 2. ~~Pictures, files, scanner, gallery cleanup, sharing in~~ (done in version 0.3). Still to do: a jar-wide Pictures tab.
 3. ~~Writing on pictures and PDFs (#11)~~ (done in version 0.6)
 4. ~~Fonts and bold, italic, highlight and colour (#2)~~ (done in versions 0.4 and 0.5)
-5. Secret jar: PIN or fingerprint, encryption
+5. ~~Secret jar: PIN or fingerprint, encryption~~ (done in version 0.10)
 6. ~~Reminders (#27)~~ (done in version 0.8)
 7. ~~Searching handwriting and photos with ML Kit (#24)~~ (done in version 0.7)
 8. ~~Google Drive backup (#36)~~ (done in version 0.9). Next: release prep
 
-The storage may move to Room once search needs to scale and the Secret jar needs encryption.
+The storage may move to Room once search needs to scale.
 
 ## Build and run
 

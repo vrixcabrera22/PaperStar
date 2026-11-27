@@ -98,6 +98,8 @@ data class AppData(
     val version: Int = 1,
     val folders: List<Folder> = emptyList(),
     val notes: List<Note> = emptyList(),
+    /** True while the Secret jar is unlocked and its full notes are in memory. Never saved. */
+    @kotlinx.serialization.Transient val secretOpen: Boolean = false,
 ) {
     fun notesIn(folderId: String): List<Note> = notes.filter { it.folderId == folderId }
     fun folder(id: String): Folder? = folders.firstOrNull { it.id == id }

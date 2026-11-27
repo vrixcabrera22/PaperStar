@@ -47,6 +47,7 @@ import com.paperstar.notes.ui.PsIcons
 import com.paperstar.notes.ui.TagChip
 import com.paperstar.notes.ui.home.NewJarDialog
 import com.paperstar.notes.ui.plural
+import com.paperstar.notes.ui.secret.findActivity
 import com.paperstar.notes.ui.theme.Paper
 
 @Composable
@@ -57,6 +58,7 @@ fun JarScreen(
     onBack: () -> Unit,
     onOpenNote: (String) -> Unit,
     onOpenPenNote: (String) -> Unit,
+    onLockNow: () -> Unit = {},
 ) {
     val c = Paper.colors
     val jar = data.folder(jarId) ?: return
@@ -67,6 +69,11 @@ fun JarScreen(
     var menu by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    val secret = jar.secret
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    var changePin by remember { mutableStateOf(false) }
+    var erase by remember { mutableStateOf(false) }
+    var bioOn by remember { mutableStateOf(com.paperstar.notes.secret.SecretJar.bioEnabled) }
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -84,24 +91,52 @@ fun JarScreen(
                         Text("Jars", color = c.accent, style = MaterialTheme.typography.titleMedium)
                     }
                     Spacer(Modifier.weight(1f))
+                    if (secret) Row(
+                        Modifier.clip(RoundedCornerShape(999.dp)).background(c.accentSoft).clickable(onClick = onLockNow)
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        PsIcon(PsIcons.Lock, null, c.accent, Modifier.size(16.dp))
+                        Text(" Lock now", color = c.accent, style = MaterialTheme.typography.labelLarge)
+                    }
                     Box {
                         Box(Modifier.size(40.dp).clip(CircleShape).clickable { menu = true }, contentAlignment = Alignment.Center) {
                             PsIcon(PsIcons.More, "Jar options", c.ink, Modifier.size(22.dp))
                         }
                         DropdownMenu(menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text("Rename or recolour") }, onClick = { menu = false; editing = true })
-                            DropdownMenuItem(text = { Text("Delete jar", color = c.danger) }, onClick = { menu = false; confirmDelete = true })
+                            if (secret) {
+                                DropdownMenuItem(text = { Text("Lock now") }, onClick = { menu = false; onLockNow() })
+                                DropdownMenuItem(text = { Text("Change PIN") }, onClick = { menu = false; changePin = true })
+                                if (bioOn) DropdownMenuItem(text = { Text("Turn off fingerprint unlock") }, onClick = {
+                                    menu = false; com.paperstar.notes.secret.SecretJar.disableBio(); bioOn = false
+                                })
+                                else if (com.paperstar.notes.secret.SecretJar.bioAvailable(ctx)) DropdownMenuItem(text = { Text("Unlock with fingerprint") }, onClick = {
+                                    menu = false
+                                    val act = ctx.findActivity()
+                                    if (act != null) com.paperstar.notes.secret.SecretJar.enableBio(act) { msg ->
+                                        bioOn = com.paperstar.notes.secret.SecretJar.bioEnabled
+                                        android.widget.Toast.makeText(ctx, msg ?: "Fingerprint unlock is on.", android.widget.Toast.LENGTH_SHORT).show()
+                                    }
+                                })
+                                DropdownMenuItem(text = { Text("Erase Secret jar…", color = c.danger) }, onClick = { menu = false; erase = true })
+                            } else {
+                                DropdownMenuItem(text = { Text("Rename or recolour") }, onClick = { menu = false; editing = true })
+                                DropdownMenuItem(text = { Text("Delete jar", color = c.danger) }, onClick = { menu = false; confirmDelete = true })
+                            }
                         }
                     }
                 }
             }
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 6.dp)) {
-                    Box(Modifier.size(16.dp).clip(RoundedCornerShape(4.dp)).background(c.lids[jar.colorKey % c.lids.size]))
+                    if (secret) PsIcon(PsIcons.Lock, null, c.accent, Modifier.size(18.dp))
+                    else Box(Modifier.size(16.dp).clip(RoundedCornerShape(4.dp)).background(c.lids[jar.colorKey % c.lids.size]))
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(jar.name, style = MaterialTheme.typography.headlineMedium, color = c.ink)
                         Text("${plural(all.size, "note")} · ${plural(all.size, "star")} in the jar", color = c.muted,
+                            style = MaterialTheme.typography.bodySmall)
+                        if (secret) Text("Encrypted. Locks when you leave, or after 1 minute without use.", color = c.muted,
                             style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -115,7 +150,8 @@ fun JarScreen(
                 EmptyBox(if (tagFilter != null) "No notes tagged #$tagFilter here." else "This jar is empty.",
                     if (tagFilter != null) null else "Tap New note to add your first star.")
             }
-            items(shown, key = { it.id }) { n -> NoteCard(n, onClick = { onOpenNote(n.id) }) }
+            // Secret notes show only their titles in the list; typed text stays hidden until opened.
+            items(shown, key = { it.id }) { n -> NoteCard(n, onClick = { onOpenNote(n.id) }, bodyText = if (secret) "" else n.body) }
         }
 
         Row(
@@ -147,6 +183,8 @@ fun JarScreen(
         editing = false
         repo.updateFolder(jarId) { it.copy(name = name.trim().ifEmpty { it.name }, colorKey = color) }
     }
+    if (changePin) com.paperstar.notes.ui.secret.ChangePinDialog(onDismiss = { changePin = false })
+    if (erase) com.paperstar.notes.ui.secret.EraseDialog(onDismiss = { erase = false })
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         title = { Text("Delete “${jar.name}”?") },

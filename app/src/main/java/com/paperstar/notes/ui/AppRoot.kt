@@ -18,6 +18,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.paperstar.notes.data.Repository
+import com.paperstar.notes.data.SecretData
+import com.paperstar.notes.secret.SecretJar
+import com.paperstar.notes.ui.secret.BioOfferDialog
+import com.paperstar.notes.ui.secret.SecretGate
+import android.view.WindowManager
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import com.paperstar.notes.ui.secret.findActivity
+import kotlinx.coroutines.delay
 import com.paperstar.notes.reminders.Reminders
 import androidx.compose.runtime.LaunchedEffect
 import com.paperstar.notes.ui.home.HomeScreen
@@ -58,6 +68,36 @@ fun AppRoot(repo: Repository) {
 
     BackHandler(enabled = stack.size > 1) { pop() }
 
+    // ---- Secret jar ----
+    val secretState by SecretJar.state.collectAsState()
+    val secretJars = SecretData.secretIds(data)
+    fun isSecret(s: Screen): Boolean = when (s) {
+        is Screen.Jar -> s.id in secretJars
+        is Screen.Note -> data.note(s.id)?.folderId in secretJars
+        is Screen.Pen -> data.note(s.noteId)?.folderId in secretJars
+        is Screen.Picture -> data.note(s.noteId)?.folderId in secretJars
+        is Screen.File -> data.note(s.noteId)?.folderId in secretJars
+        else -> false
+    }
+    val inSecret = stack.any(::isSecret)
+    /** Back out of the Secret jar to Home. */
+    fun leaveSecret() { stack.removeAll(::isSecret); if (stack.isEmpty()) stack.add(Screen.Home) }
+    // Leaving the jar locks it.
+    LaunchedEffect(inSecret) { if (!inSecret) SecretJar.lock() }
+    // After a minute without a tap or an edit, it locks too (not while she's in the camera or a picker).
+    LaunchedEffect(secretState) {
+        while (secretState == SecretJar.State.OPEN) {
+            delay(2_000)
+            if (!SecretJar.awaitingResult && SecretJar.idleFor() > SecretData.IDLE_LOCK_MS) SecretJar.lock()
+        }
+    }
+    // No screenshots, and a blank preview in recent apps, while anything of the Secret jar is on screen.
+    DisposableEffect(inSecret) {
+        val w = ctx.findActivity()?.window
+        if (inSecret) w?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { if (inSecret) w?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+
     // A tapped reminder opens its note, with its jar behind it for Back.
     val remindNote by Reminders.openNote.collectAsState()
     LaunchedEffect(remindNote) {
@@ -66,14 +106,21 @@ fun AppRoot(repo: Repository) {
         stack.clear(); stack.add(Screen.Home); stack.add(Screen.Jar(n.folderId)); stack.add(Screen.Note(n.id))
     }
 
-    Box(Modifier.fillMaxSize().background(Paper.colors.bg)) {
+    Box(
+        Modifier.fillMaxSize().background(Paper.colors.bg).pointerInput(Unit) {
+            // Any tap counts as activity for the Secret jar's 1-minute lock. Nothing is consumed.
+            awaitPointerEventScope { while (true) { awaitPointerEvent(PointerEventPass.Initial); SecretJar.touch() } }
+        },
+    ) {
         AnimatedContent(top, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { s ->
-            when (s) {
+            if (isSecret(s) && secretState != SecretJar.State.OPEN) SecretGate(secretState, onBack = ::leaveSecret)
+            else when (s) {
                 Screen.Home -> HomeScreen(repo, data, drops, onOpenJar = { push(Screen.Jar(it)) }, onOpenNote = { push(Screen.Note(it)) },
                     onOpenBackup = { push(Screen.Backup) })
                 Screen.Backup -> com.paperstar.notes.ui.backup.BackupScreen(repo, onBack = ::pop)
                 is Screen.Jar -> JarScreen(
                     repo, data, s.id, onBack = ::pop, onOpenNote = { push(Screen.Note(it)) },
+                    onLockNow = { leaveSecret(); SecretJar.lock() },
                     // a pen note opens straight into the pen editor; Back returns to the note
                     onOpenPenNote = { push(Screen.Note(it)); push(Screen.Pen(it, 0)) },
                 )
@@ -92,6 +139,8 @@ fun AppRoot(repo: Repository) {
             }
         }
     }
+
+    if (secretState == SecretJar.State.OPEN) BioOfferDialog()
 
     share?.let { payload ->
         ShareDialog(

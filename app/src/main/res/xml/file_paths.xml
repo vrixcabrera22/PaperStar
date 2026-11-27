@@ -4,4 +4,6 @@
     <files-path name="pictures" path="pictures/" />
     <cache-path name="camera" path="camera/" />
     <cache-path name="exports" path="exports/" />
+    <!-- Secret jar files, decrypted for a short while so another app can open them -->
+    <cache-path name="secret" path="secret-open/" />
 </paths>

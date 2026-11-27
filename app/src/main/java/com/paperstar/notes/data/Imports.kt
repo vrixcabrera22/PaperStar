@@ -1,5 +1,6 @@
 package com.paperstar.notes.data
 
+import com.paperstar.notes.noteFile
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -121,7 +122,7 @@ object Imports {
 
     /** A link other apps can open (read-only) for one of our saved files. */
     fun shareUri(ctx: Context, relativePath: String): Uri =
-        FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", File(ctx.filesDir, relativePath))
+        FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", ctx.noteFile(relativePath))
 
     /**
      * Which of the picked items are photos in the phone's gallery (so they can be removed from it).

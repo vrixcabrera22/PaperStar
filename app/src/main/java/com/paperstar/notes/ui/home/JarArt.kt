@@ -58,6 +58,49 @@ fun EmptyJarOutline(modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * The Secret jar on Home: frosted glass you can't see through, with a lock on the front.
+ * It never shows its stars, so nobody can tell how many notes are inside.
+ */
+@Composable
+fun SecretJarArt(modifier: Modifier = Modifier, open: Boolean = false) {
+    val c = Paper.colors
+    Canvas(modifier.aspectRatio(W / H)) {
+        val k = size.width / W
+        scale(k, pivot = Offset.Zero) {
+            val body = RoundRect(12f, 26f, 108f, 145f, CornerRadius(23f))
+            val bodyPath = Path().apply { addRoundRect(body) }
+            drawPath(bodyPath, c.glass)
+            // frost: soft pale blobs and a milky wash over the whole jar
+            clipPath(bodyPath) {
+                val blobs = listOf(Triple(38f, 118f, 26f), Triple(80f, 104f, 30f), Triple(56f, 70f, 28f), Triple(88f, 56f, 18f), Triple(30f, 52f, 16f))
+                blobs.forEach { (x, y, r) -> drawCircle(c.lids[4].copy(alpha = .35f), r, Offset(x, y)) }
+                drawPath(bodyPath, c.surface.copy(alpha = .62f))
+                for (i in 0 until 9) drawCircle(c.glassShine.copy(alpha = .5f), 1.6f, Offset(22f + i * 10f, 40f + (i % 3) * 31f))
+            }
+            drawPath(bodyPath, c.glassLine, style = Stroke(2.5f))
+            drawPath(Path().apply { moveTo(24f, 48f); quadraticTo(20f, 78f, 24f, 112f) }, c.glassShine, style = Stroke(4f, cap = StrokeCap.Round))
+            drawRoundRect(c.glass, Offset(22f, 18f), Size(76f, 12f), CornerRadius(5f))
+            drawRoundRect(c.glassLine, Offset(22f, 18f), Size(76f, 12f), CornerRadius(5f), style = Stroke(2.5f))
+            drawRoundRect(c.lids[4], Offset(26f, 4f), Size(68f, 16f), CornerRadius(5f))
+            drawRoundRect(c.glassLine, Offset(26f, 4f), Size(68f, 16f), CornerRadius(5f), style = Stroke(2f))
+
+            // padlock (shackle lifted when open)
+            val cx = 60f; val top = 78f
+            drawRoundRect(c.accent, Offset(cx - 16f, top), Size(32f, 26f), CornerRadius(6f))
+            val shackle = Path().apply {
+                val lift = if (open) 7f else 0f
+                moveTo(cx - 9f, top - lift); lineTo(cx - 9f, top - 8f - lift)
+                cubicTo(cx - 9f, top - 21f - lift, cx + 9f, top - 21f - lift, cx + 9f, top - 8f - lift)
+                lineTo(cx + 9f, if (open) top - 12f else top)
+            }
+            drawPath(shackle, c.accent, style = Stroke(4.5f, cap = StrokeCap.Round))
+            drawCircle(c.accentInk, 3.4f, Offset(cx, top + 11f))
+            drawLine(c.accentInk, Offset(cx, top + 12f), Offset(cx, top + 19f), strokeWidth = 3f, cap = StrokeCap.Round)
+        }
+    }
+}
+
 private data class StarSpot(val x: Float, val y: Float, val color: Color, val rot: Float)
 
 /** Same layout every time for a given jar: rows of five, piled from the bottom up. */

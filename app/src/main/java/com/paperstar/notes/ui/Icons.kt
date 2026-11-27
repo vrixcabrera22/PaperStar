@@ -47,6 +47,11 @@ object PsIcons {
     val Download = icon("download", "M12 3v12", "M7 10l5 5 5-5", "M5 21h14")
     val Cloud = icon("cloud", "M17.5 19H8a6 6 0 1 1 5.7-7.9A4.5 4.5 0 1 1 17.5 19z")
     val Bell = icon("bell", "M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0")
+    val Lock = icon("lock", "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M7 11V7a5 5 0 0 1 10 0v4")
+    val Fingerprint = icon("fingerprint", "M12 11v3a8 8 0 0 1-1.5 4.7", "M8.5 13a3.5 3.5 0 0 1 7 0c0 2.5-.5 4.6-1.4 6.4",
+        "M5 15.5c.3-1 .5-1.9.5-2.5a6.5 6.5 0 0 1 13 0c0 1.2-.1 2.4-.3 3.5", "M6.3 6.5A8.5 8.5 0 0 1 17.7 6.5")
+    val Backspace = icon("backspace", "M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z", "M17 9l-5 5", "M12 9l5 5")
+    val Eye = icon("eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z")
     val Star = icon("star", "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z")
 }
 

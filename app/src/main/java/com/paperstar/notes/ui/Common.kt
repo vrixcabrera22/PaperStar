@@ -1,5 +1,6 @@
 package com.paperstar.notes.ui
 
+import com.paperstar.notes.noteFile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -118,7 +119,7 @@ fun NoteCard(
             val ctx = androidx.compose.ui.platform.LocalContext.current
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 note.pictures.take(4).forEach { p ->
-                    com.paperstar.notes.ui.media.SavedPicture(java.io.File(ctx.filesDir, p.path),
+                    com.paperstar.notes.ui.media.SavedPicture(ctx.noteFile(p.path),
                         Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)), maxPx = 160)
                 }
                 val extra = buildList {

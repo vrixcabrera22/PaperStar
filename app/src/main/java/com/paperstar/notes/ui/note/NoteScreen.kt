@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
@@ -111,6 +112,9 @@ fun NoteScreen(
     var menu by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var addingTag by remember { mutableStateOf(false) }
+    // In the Secret jar, typed text is blurred until she taps Show.
+    val secret = jar?.secret == true
+    var revealed by remember(noteId) { mutableStateOf(!secret || note.body.isBlank()) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -223,16 +227,33 @@ fun NoteScreen(
             val bodyStyle = noteTextStyle(MaterialTheme.typography.bodyLarge.copy(color = c.ink), note.font, note.textSize)
             Box(
                 Modifier.fillMaxWidth().heightIn(min = 120.dp).clip(RoundedCornerShape(14.dp)).background(c.surface)
-                    .border(1.dp, c.line, RoundedCornerShape(14.dp)).padding(14.dp),
+                    .border(1.dp, c.line, RoundedCornerShape(14.dp)),
             ) {
-                if (rich.value.text.isEmpty()) Text("Type here…", style = bodyStyle.copy(color = c.muted))
-                BasicTextField(
-                    rich.value, { if (rich.onValueChange(it)) saveBody() },
-                    textStyle = bodyStyle,
-                    visualTransformation = MarksTransformation(rich.marks, textColors()),
-                    cursorBrush = SolidColor(c.accent),
-                    modifier = Modifier.fillMaxWidth().onFocusChanged { bodyFocused = it.isFocused },
-                )
+                Box(Modifier.padding(14.dp).then(if (revealed) Modifier else Modifier.blur(14.dp))) {
+                    if (rich.value.text.isEmpty()) Text("Type here…", style = bodyStyle.copy(color = c.muted))
+                    BasicTextField(
+                        rich.value, { if (rich.onValueChange(it)) saveBody() },
+                        textStyle = bodyStyle,
+                        visualTransformation = MarksTransformation(rich.marks, textColors()),
+                        cursorBrush = SolidColor(c.accent),
+                        readOnly = !revealed,
+                        modifier = Modifier.fillMaxWidth().onFocusChanged { bodyFocused = it.isFocused },
+                    )
+                }
+                if (!revealed) Box(
+                    // Blur needs Android 12; older phones get a solid cover instead.
+                    Modifier.matchParentSize().background(if (android.os.Build.VERSION.SDK_INT >= 31) c.surface.copy(alpha = .35f) else c.surface)
+                        .clickable { revealed = true },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(
+                        Modifier.clip(RoundedCornerShape(999.dp)).background(c.accent).padding(horizontal = 16.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        PsIcon(PsIcons.Eye, null, c.accentInk, Modifier.size(18.dp))
+                        Text("  Show", color = c.accentInk, style = MaterialTheme.typography.titleSmall)
+                    }
+                }
             }
 
             // checklist

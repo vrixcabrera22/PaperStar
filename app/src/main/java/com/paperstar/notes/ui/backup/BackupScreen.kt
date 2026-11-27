@@ -131,7 +131,7 @@ fun BackupScreen(repo: Repository, onBack: () -> Unit) {
 
             if (s.target != null) BigButton("Save backups somewhere else", enabled = !s.running) { chooseTarget.launch(Backup.FILE_NAME) }
             BigButton("Restore from a backup…", enabled = !s.running) { chooseRestore.launch(arrayOf("application/zip", "application/octet-stream")) }
-            Text("The backup isn't locked with a password, so keep it in your own Drive. Notes in the Secret jar are included.",
+            Text("The backup isn't locked with a password, so keep it in your own Drive. The Secret jar is never included: its notes stay only on this phone.",
                 style = MaterialTheme.typography.bodySmall, color = c.muted)
         }
     }
@@ -144,11 +144,11 @@ fun BackupScreen(repo: Repository, onBack: () -> Unit) {
         })
     }
     pending?.let { p ->
-        val jars = p.data.folders.size; val notes = p.data.notes.size
+        val jars = p.data.folders.count { !it.secret }; val notes = com.paperstar.notes.data.SecretData.withoutSecret(p.data).notes.size
         AlertDialog(
             onDismissRequest = { Backup.cancelRestore(p); pending = null },
             title = { Text("Restore this backup?") },
-            text = { Text("It has $notes note${if (notes == 1) "" else "s"} in $jars jar${if (jars == 1) "" else "s"}. Everything in Paper Star now will be replaced by the backup. This can't be undone.") },
+            text = { Text("It has $notes note${if (notes == 1) "" else "s"} in $jars jar${if (jars == 1) "" else "s"}. Everything in Paper Star now will be replaced by the backup, except the Secret jar, which stays as it is. This can't be undone.") },
             confirmButton = {
                 TextButton(onClick = {
                     pending = null

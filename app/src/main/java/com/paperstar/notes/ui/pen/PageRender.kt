@@ -1,5 +1,6 @@
 package com.paperstar.notes.ui.pen
 
+import com.paperstar.notes.noteFile
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
@@ -97,7 +98,7 @@ fun DrawScope.drawStrokes(strokes: List<Stroke>, skip: Set<String> = emptySet())
 /** A small preview of a handwritten page. */
 @Composable
 fun PageThumb(page: Page, modifier: Modifier = Modifier) {
-    val bg = page.bg?.let { rememberPicture(File(LocalContext.current.filesDir, it), 400) }
+    val bg = page.bg?.let { rememberPicture(LocalContext.current.noteFile(it), 400) }
     Canvas(modifier.aspectRatio(PAGE_W / page.height)) {
         scale(size.width / PAGE_W, pivot = Offset.Zero) {
             drawPaper(page.paper, page.height, bg, page.bg != null)

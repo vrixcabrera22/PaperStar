@@ -1,5 +1,6 @@
 package com.paperstar.notes.export
 
+import com.paperstar.notes.noteFile
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -72,7 +73,7 @@ object NotePdf {
                     val s = PdfLayout.fit(PAGE_W, p.height, CONTENT_W, avail)
                     val w = PAGE_W * s; val h = p.height * s
                     val left = M + (CONTENT_W - w) / 2
-                    val bg = p.bg?.let { decode(File(ctx.filesDir, it), 1800) }
+                    val bg = p.bg?.let { decode(ctx.noteFile(it), 1800) }
                     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, ComposeCanvas(canvas), Size(W.toFloat(), H.toFloat())) {
                         translate(left, y) {
                             scale(s, pivot = Offset.Zero) {
@@ -85,7 +86,7 @@ object NotePdf {
                     bg?.recycle()
                 }
                 note.pictures.forEachIndexed { i, pic ->
-                    val bmp = decode(File(ctx.filesDir, pic.path), 2000) ?: return@forEachIndexed
+                    val bmp = decode(ctx.noteFile(pic.path), 2000) ?: return@forEachIndexed
                     newPage()
                     caption("Picture ${i + 1} of ${note.pictures.size}")
                     val s = PdfLayout.fit(bmp.width.toFloat(), bmp.height.toFloat(), CONTENT_W, bottom - y)
